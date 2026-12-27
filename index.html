@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eman Sabry</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><img class="logo" src="img/logo.jpg" alt="Eman Sabry"><h1 id="name"></h1><a class="add" href="admin.html">إضافات ➕</a><button class="alt" id="openCart">السلة (<span id="count">0</span>)</button></header>
+<main>
+  <section class="intro">
+    <h2>أهلاً بيكي في Eman Sabry</h2>
+    <p>أهلاً بيكي في Eman Sabry 🌸
+
+كل اللي محتاجاه ليكي ولولادك في مكان واحد.
+
+👚 بيجامات حريمي: دافية ومريحة، بألوان وتصميمات شيك تخليكي على راحتك في البيت ومن غير ما تتنازلي عن أناقتك.
+
+🧸 ملابس أطفال: قطع حلوة ومريحة تسيب ولادك يلعبوا ويتحركوا براحتهم، بأشكال تفرحهم.
+
+🤍 إسدالات: واسعة وساترة وخفيفة في اللبس، تنفع للصلاة وللبيت وللمشاوير السريعة.
+
+دفا وراحة وشياكة ليكي ولبيتك. اختاري اللي يعجبك وابعتيلنا على واتساب 💬</p>
+    <p><strong>دفا وراحة وشياكة في بيتك 🌸</strong></p>
+    <p>١. اختاري ← ٢. حوّلي المبلغ ← ٣. ابعتي الطلب</p>
+  </section>
+  <input id="search" type="search" placeholder="ابحث عن منتج">
+  <nav id="filters"></nav>
+  <div class="grid" id="grid"></div>
+</main>
+<footer id="foot" hidden><p>عندك سؤال عن أي منتج؟</p><a id="ask" class="wa" target="_blank" rel="noopener"></a></footer>
+<dialog id="cart">
+  <div class="row"><strong>سلتك</strong><button class="alt" id="close">إغلاق</button></div>
+  <div id="lines"></div>
+  <form id="order">
+    <label>الاسم<input name="name" required minlength="2" maxlength="80"></label>
+    <label>رقم التليفون<input name="phone" type="tel" required pattern="01[0-9]{9}" title="11 رقم تبدأ بـ 01" dir="ltr"></label>
+    <label>العنوان<textarea name="address" required minlength="5" maxlength="300"></textarea></label>
+    <p class="note">الدفع قبل الطلب: حوّل الإجمالي أولاً، ثم ابعت صورة التحويل على واتساب. يتم تجهيز الطلب بعد تأكيد وصول المبلغ.</p>
+    <p id="transfer"></p>
+    <button id="send">إرسال الطلب على واتساب</button>
+    <p id="msg" role="status">هيتفتح واتساب برسالة الطلب، أرفقي معاها صورة التحويل.</p>
+    <a id="wa" class="wa" target="_blank" rel="noopener" hidden>لو واتساب ما فتحش اضغطي هنا</a>
+  </form>
+</dialog>
+<script src="config.js"></script>
+<script src="products.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let products = [], cart = {}, active = 'الكل';
+try { cart = JSON.parse(localStorage.cart || '{}'); } catch {}
+$('name').textContent = CONFIG.STORE_NAME;
+$('transfer').textContent = 'حوّل المبلغ على فودافون كاش: ' + (CONFIG.TRANSFER_NUMBER || '(لم يُحدد بعد)');
+
+function load() {
+  products = PRODUCTS;
+  // تنظيف السلة من المنتجات المحذوفة أو غير المتوفرة
+  for (const id in cart) if (!products.some(p => p.id == id && p.in_stock)) delete cart[id];
+  render(); renderCart();
+}
+
+function render() {
+  const cats = ['الكل', ...new Set(products.map(p => p.category).filter(Boolean))];
+  $('filters').replaceChildren(...cats.map(c => {
+    const b = el('button', c, c === active ? '' : 'alt');
+    b.onclick = () => { active = c; render(); };
+    return b;
+  }));
+  $('grid').replaceChildren(...products.filter(p => (active === 'الكل' || p.category === active) && p.title.includes($('search').value.trim())).map(p => {
+    const card = el('article', '', 'card');
+    const add = el('button', p.in_stock ? 'إضافة للسلة' : 'غير متوفر');
+    add.disabled = !p.in_stock;
+    add.onclick = () => { cart[p.id] = Math.min((cart[p.id] || 0) + 1, 20); renderCart(); };
+    card.append(media(p.image_url, p.title), el('h3', p.title), el('p', p.description),
+      el('strong', money(p.price)), add);
+    return card;
+  }));
+}
+
+function renderCart() {
+  try { localStorage.cart = JSON.stringify(cart); } catch {}
+  let total = 0, count = 0;
+  const rows = Object.entries(cart).flatMap(([id, qty]) => {
+    const p = products.find(p => p.id == id);
+    if (!p) return [];
+    total += p.price * qty; count += qty;
+    const row = el('div', '', 'row'), box = el('span');
+    const plus = el('button', '+', 'alt'), minus = el('button', '−', 'alt');
+    plus.type = minus.type = 'button';
+    plus.onclick = () => { cart[id] = Math.min(qty + 1, 20); renderCart(); };
+    minus.onclick = () => { if (qty > 1) cart[id]--; else delete cart[id]; renderCart(); };
+    box.append(plus, ' ' + qty + ' ', minus);
+    row.append(el('span', p.title), box);
+    return [row];
+  });
+  $('lines').replaceChildren(...rows, el('strong', count ? 'الإجمالي: ' + money(total) : 'السلة فارغة'));
+  $('count').textContent = count;
+  $('send').disabled = !count;
+  $('wa').hidden = true;
+}
+
+$('search').oninput = render;
+if (CONFIG.WHATSAPP_NUMBER) {
+  $('foot').hidden = false;
+  $('ask').href = 'https://wa.me/' + CONFIG.WHATSAPP_NUMBER;
+  $('ask').textContent = 'واتساب: ' + CONFIG.WHATSAPP_NUMBER.replace(/^2/, '');
+}
+
+function orderText(f) {
+  const chosen = Object.entries(cart).map(([id, qty]) => ({p: products.find(p => p.id == id), qty}));
+  return ['طلب جديد',
+    'الاسم: ' + f.elements.name.value.trim(),
+    'التليفون: ' + f.elements.phone.value,
+    'العنوان: ' + f.elements.address.value.trim(),
+    ...chosen.map(c => '- ' + c.p.title + ' × ' + c.qty + ' = ' + money(c.p.price * c.qty)),
+    'الإجمالي: ' + money(chosen.reduce((s, c) => s + c.p.price * c.qty, 0)),
+    'هرفق صورة التحويل هنا.'].join('\n');
+}
+
+$('openCart').onclick = () => $('cart').showModal();
+$('close').onclick = () => $('cart').close();
+$('order').onsubmit = e => {
+  e.preventDefault();
+  $('wa').href = 'https://wa.me/' + CONFIG.WHATSAPP_NUMBER + '?text=' + encodeURIComponent(orderText(e.target));
+  $('wa').hidden = false;
+  window.open($('wa').href, '_blank', 'noopener');
+};
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#faf7f2;color:#2e2620;line-height:1.6}
+header{position:sticky;top:0;z-index:2;background:#fff;color:#2e2620;border-bottom:2px solid #6b3f2a;padding:8px 16px;gap:8px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:1.15rem}
+main{max-width:960px;margin:auto;padding:16px}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:#6b3f2a;color:#fff;cursor:pointer}
+button.alt{background:#eadfd3;color:#2e2620}
+button:disabled{opacity:.45;cursor:default}
+input,textarea{font:inherit;width:100%;padding:10px;border:1px solid #d8cbbd;border-radius:10px;margin:4px 0 10px;background:#fff}
+input[type=checkbox]{width:auto}
+#filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
+#filters button{white-space:nowrap}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+.card{background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 1px 5px #0001}
+.card h3,.card p{margin:0}
+.card p{font-size:.85rem;color:#776a60}
+.card button{margin-top:auto}
+.media{aspect-ratio:3/4;background:#f0ebe4;border-radius:10px;overflow:hidden}
+.media img{width:100%;height:100%;object-fit:cover}
+dialog{border:0;border-radius:16px;width:min(460px,94vw);padding:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+.note{background:#fff3cd;padding:10px;border-radius:10px}
+[hidden]{display:none!important}
+.logo{height:56px}
+header h1{flex:1}
+.wa{display:block;text-align:center;background:#1f8f4e;color:#fff;padding:12px;border-radius:10px;text-decoration:none}
+.intro{text-align:center}
+.intro h2{margin:0}
+footer{max-width:960px;margin:auto;padding:16px;text-align:center}
+header h1{white-space:nowrap}
+header #openCart{white-space:nowrap;font-size:.9rem}
+@media(max-width:420px){header .logo{height:40px}header h1{font-size:1rem}}
+.add{background:#6b3f2a;color:#fff;border-radius:10px;padding:9px 10px;text-decoration:none;white-space:nowrap;font-size:.9rem}
